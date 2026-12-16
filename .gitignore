@@ -1,4 +1,6 @@
 *.o
 *.obj
 *.map
-FAKEBSOD.*
+# build outputs (FAKEBSOD.TXT is the example text and is tracked)
+FAKEBSOD.EXE
+FAKEBSOD.PIF

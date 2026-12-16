@@ -177,6 +177,15 @@ static unsigned long ticks_since(unsigned long then, unsigned long now)
     return now >= then ? now - then : now + TICKS_PER_DAY - then; /* across midnight */
 }
 
+/* Under Windows, give the rest of the time slice back while waiting for a key, instead of
+ * keeping the DOS session busy (INT 2Fh AX=1680h, "release current VM time slice"). */
+static void release_time_slice(void)
+{
+    union REGS in_regs, out_regs;
+    in_regs.x.ax = 0x1680;
+    int86(0x2f, &in_regs, &out_regs);
+}
+
 /* Enhanced-mode Windows (Windows 3.x 386 mode, Windows 95) running us in a DOS box? */
 static int running_under_windows(void)
 {
@@ -297,6 +306,7 @@ int main(void)
             write_cell(cursor_x, prompt_y, cursor_on ? '_' : ' ', BLUE);
             last_blink = now;
         }
+        if (under_windows) release_time_slice();
     }
 
     key = getch();
